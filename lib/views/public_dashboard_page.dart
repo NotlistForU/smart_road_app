@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_road_app/core/app_theme.dart';
 import 'package:smart_road_app/data/models/pubblic_dashboard_model.dart';
-import 'package:smart_road_app/data/models/vehicle_model.dart';
-import 'package:smart_road_app/data/repositories/vehicle_repository.dart';
 import 'package:smart_road_app/data/service_locator.dart';
 import 'package:smart_road_app/data/services/public_dashboard_service.dart';
 import 'package:smart_road_app/data/services/vehicles_catalog_api_service.dart';
