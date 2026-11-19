@@ -1,7 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:smart_road_app/controllers/auth_controller.dart';
 import 'package:smart_road_app/data/models/maintenance_model.dart';
+import 'package:smart_road_app/data/models/pubblic_dashboard_model.dart';
 import 'package:smart_road_app/data/service_locator.dart';
+import 'package:smart_road_app/views/personal_dashboard_page.dart';
+import 'package:smart_road_app/views/personal_maintenance_dashboard_page.dart';
+import 'package:smart_road_app/views/personal_supplies_dashboard_page.dart';
+import 'package:smart_road_app/views/public_dashboard_page.dart';
+import 'package:smart_road_app/views/public_maintenance_dashboard_page.dart';
+import 'package:smart_road_app/views/public_supplies_dashboard_page.dart';
 import 'package:smart_road_app/views/register_page.dart';
 import 'package:smart_road_app/views/home_page.dart';
 import 'package:smart_road_app/views/login_page.dart';
@@ -67,6 +74,50 @@ final appRouter = GoRouter(
         }
         final vehicle = extra as VehicleModel;
         return RegisterMaintenanceView(vehicle: vehicle);
+      },
+    ),
+    GoRoute(
+      path: '/public-dashboard',
+      builder: (context, state) => const PublicDashboardPage(),
+    ),
+    GoRoute(
+      path: '/personal-dashboard',
+      builder: (context, state) => const PersonalDashboardPage(),
+    ),
+    GoRoute(
+      path: '/personal-dashboard/supplies',
+      builder: (context, state) {
+        final month = state.extra as DateTime?;
+        return PersonalSuppliesDashboardPage(initialMonth: month);
+      },
+    ),
+    GoRoute(
+      path: '/personal-dashboard/maintenances',
+      builder: (context, state) {
+        final month = state.extra as DateTime?;
+        return PersonalMaintenanceDashboardPage(initialMonth: month);
+      },
+    ),
+    GoRoute(
+      path: '/public-dashboard/supplies',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return PublicSuppliesDashboardPage(
+          supplies: data['supplies'] as List<PublicSupplyModel>,
+          month: data['month'] as DateTime,
+          vehicleLabel: data['vehicleLabel'] as String,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/public-dashboard/maintenances',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return PublicMaintenanceDashboardPage(
+          maintenances: data['maintenances'] as List<PublicMaintenanceModel>,
+          month: data['month'] as DateTime,
+          vehicleLabel: data['vehicleLabel'] as String,
+        );
       },
     ),
   ],

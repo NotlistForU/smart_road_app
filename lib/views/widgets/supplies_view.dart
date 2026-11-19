@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_road_app/core/app_theme.dart';
 import 'package:smart_road_app/data/models/supply_model.dart';
@@ -6,6 +7,7 @@ import 'package:smart_road_app/data/models/vehicle_model.dart';
 import 'package:smart_road_app/data/repositories/supply_repository.dart';
 import 'package:smart_road_app/data/repositories/vehicle_repository.dart';
 import 'package:smart_road_app/data/service_locator.dart';
+import 'package:smart_road_app/views/widgets/supply_card.dart';
 
 class SuppliesView extends StatefulWidget {
   final VehicleModel vehicle;
@@ -86,46 +88,7 @@ class _SuppliesViewState extends State<SuppliesView> {
     _loadSupplies(sync: false);
   }
 
-  void _showMjInfo() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceDark,
-        title: const Text(
-          'O que é km/MJ?',
-          style: TextStyle(color: AppTheme.textLight),
-        ),
-        content: const Text(
-          'MJ (megajoule) é uma unidade de energia. Como o híbrido plug-in '
-          'usa combustível E eletricidade, não dá para comparar só em km/L '
-          'ou km/kWh.\n\n'
-          'Convertemos tudo para energia:\n'
-          '• 1 litro de combustível ≈ 28,99 MJ\n'
-          '• 1 kWh de eletricidade = 3,6 MJ\n\n'
-          'km/MJ = quantos km você rodou para cada MJ de energia gasta '
-          '(combustível + eletricidade). Quanto MAIOR, mais eficiente.',
-          style: TextStyle(color: Colors.grey),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Entendi'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatSupplyTitle(SupplyModel supply) {
-    final parts = <String>[];
-    if (supply.liters != null && supply.liters! > 0) {
-      parts.add('${supply.liters!.toPtBr(1)} L • ${supply.fuelTypeString}');
-    }
-    if (supply.kwh != null && supply.kwh! > 0) {
-      parts.add('${supply.kwh!.toPtBr(1)} kWh');
-    }
-    return parts.isEmpty ? 'Abastecimento' : parts.join(' + ');
-  }
+  double get _totalCost => _supplies.fold(0.0, (acc, s) => acc + s.totalCost);
 
   @override
   Widget build(BuildContext context) {
@@ -162,78 +125,76 @@ class _SuppliesViewState extends State<SuppliesView> {
               )
             : Column(
                 children: [
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(16.0),
-                      itemCount: _supplies.length,
-                      itemBuilder: (context, index) {
-                        final supply = _supplies[index];
-                        final effLabel = formatEfficiencyLabel(
-                          vehicleType: _vehicle.vehicleType,
-                          kmPerLiter: supply.kmPerLiter,
-                          kmPerKwh: supply.kmPerKwh,
-                          kmPerMj: supply.kmPerMj,
-                        );
-                        return Card(
-                          color: AppTheme.surfaceDark,
-                          margin: const EdgeInsets.only(bottom: 12.0),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: ListTile(
-                            leading: const CircleAvatar(
-                              backgroundColor: AppTheme.backgroundDark,
-                              child: Icon(
-                                Icons.local_gas_station,
-                                color: AppTheme.accentPrimary,
+                  Container(
+                    margin: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surfaceDark,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Total em Abastecimentos',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 13,
                               ),
                             ),
-                            title: Text(
-                              _formatSupplyTitle(supply),
+                            const SizedBox(height: 4),
+                            Text(
+                              'R\$ ${_totalCost.toPtBr(2)}',
                               style: const TextStyle(
-                                color: AppTheme.textLight,
+                                color: Colors.greenAccent,
+                                fontSize: 22,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "${formatDatePtBr(supply.supplyDate)} • R\$ ${supply.totalCost.toPtBr(2)} • Rodou: ${supply.kilometersTraveled.toPtBr(0)} km",
-                                  style: const TextStyle(color: Colors.grey),
-                                ),
-                                if (effLabel != null)
-                                  Row(
-                                    children: [
-                                      Text(
-                                        effLabel,
-                                        style: const TextStyle(
-                                          color: Colors.greenAccent,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      if (_vehicle.vehicleType ==
-                                          'PLUGIN_HYBRID')
-                                        InkWell(
-                                          onTap: _showMjInfo,
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(6),
-                                            child: Icon(
-                                              Icons.help_outline,
-                                              size: 18,
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                              ],
+                          ],
+                        ),
+                        Text(
+                          '${_supplies.length} registro(s)',
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                              onPressed: () =>
+                                  context.push('/personal-dashboard/supplies'),
+                              child: const Text('Dashboard'),
+                            )
+                            .animate(
+                              onPlay: (controller) => controller.repeat(),
+                            )
+                            .shimmer(
+                              duration: 1500.ms,
+                              delay: 1000.ms,
+                              color: Colors.white.withValues(alpha: 0.9),
                             ),
-                            trailing: AppTheme.buildSyncDeleteActions(
-                              synced: supply.synced,
-                              onDelete: () => _deleteSupply(supply.id!),
-                            ),
-                          ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                      itemCount: _supplies.length,
+                      itemBuilder: (context, index) {
+                        final supply = _supplies[index];
+                        return SupplyCard(
+                          supply: supply,
+                          vehicleType: _vehicle.vehicleType,
+                          onDelete: () => _deleteSupply(supply.id!),
                         );
                       },
                     ),

@@ -5,8 +5,15 @@ import 'package:smart_road_app/core/app_theme.dart';
 import 'package:smart_road_app/data/repositories/auth_repository.dart';
 import 'package:smart_road_app/data/service_locator.dart';
 
-class ProfileView extends StatelessWidget {
+class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
+
+  @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
+  bool _isUpdatingSharing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +24,13 @@ class ProfileView extends StatelessWidget {
       listenable: auth,
       builder: (context, _) {
         return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: auth.isAuthenticated
-                ? _loggedIn(context, auth)
-                : _guest(context),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: auth.isAuthenticated
+                  ? _loggedIn(context, auth)
+                  : _guest(context),
+            ),
           ),
         );
       },
@@ -82,7 +91,51 @@ class ProfileView extends StatelessWidget {
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         Text(user.email, style: const TextStyle(color: Colors.grey)),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
+        Card(
+          child: SwitchListTile(
+            title: const Text('Compartilhar indicadores com a comunidade'),
+            subtitle: const Text(
+              'Seus abastecimentos e manutenções ajudam nas comparações por versão, sem exibir sua identidade.',
+              style: TextStyle(fontSize: 12),
+            ),
+            secondary: _isUpdatingSharing
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.public),
+            value: user.communitySharingEnabled,
+            onChanged: _isUpdatingSharing
+                ? null
+                : (value) async {
+                    setState(() => _isUpdatingSharing = true);
+                    final ok = await auth.toggleCommunitySharing(value);
+                    if (!mounted) return;
+                    setState(() => _isUpdatingSharing = false);
+                    if (!context.mounted) return;
+
+                    ScaffoldMessenger.of(context)
+                      ..clearSnackBars()
+                      ..showSnackBar(
+                        SnackBar(
+                          duration: const Duration(seconds: 2),
+                          content: Text(
+                            ok
+                                ? (value
+                                      ? 'Compartilhamento comunitário ativado.'
+                                      : 'Compartilhamento comunitário desativado.')
+                                : (auth.errorMessage ??
+                                      'Erro ao salvar preferência.'),
+                          ),
+                          backgroundColor: ok ? Colors.green : Colors.redAccent,
+                        ),
+                      );
+                  },
+          ),
+        ),
+        const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
           height: 52,
@@ -91,7 +144,6 @@ class ProfileView extends StatelessWidget {
             label: const Text('SAIR'),
             onPressed: () async {
               await auth.logout();
-              // Fica no app como visitante, sem ir para o login
             },
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_road_app/core/app_theme.dart';
 import 'package:smart_road_app/data/models/maintenance_model.dart';
@@ -6,6 +7,7 @@ import 'package:smart_road_app/data/models/vehicle_model.dart';
 import 'package:smart_road_app/data/repositories/maintenance_repository.dart';
 import 'package:smart_road_app/data/repositories/vehicle_repository.dart';
 import 'package:smart_road_app/data/service_locator.dart';
+import 'package:smart_road_app/views/widgets/maintenance_card.dart';
 
 class MaintenancesView extends StatefulWidget {
   final VehicleModel vehicle;
@@ -290,7 +292,9 @@ class _MaintenancesViewState extends State<MaintenancesView> {
                       AppTheme.buildFormField(
                         controller: costController,
                         label: 'Preço estimado (R\$) - opcional',
+                        hint: '100,00',
                         isNumber: true,
+                        inputFormatters: [CurrencyInputFormatter()],
                       ),
                       const SizedBox(height: 18),
                       SizedBox(
@@ -518,18 +522,25 @@ class _MaintenancesViewState extends State<MaintenancesView> {
           actions: [
             IconButton(
               tooltip: 'Agendar Próxima Revisão',
-              icon: const Icon(Icons.event_available, color: Colors.amber),
+              icon:
+                  const Icon(
+                        Icons.event_available,
+                        size: 50,
+                        color: Colors.amber,
+                      )
+                      .animate(onPlay: (controller) => controller.repeat())
+                      .shimmer(
+                        duration: 1500.ms,
+                        delay: 1000.ms,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
               onPressed: _showScheduleRevisionSheet,
             ),
           ],
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.edit_outlined,
-                color: AppTheme.accentPrimary,
-              ), // Ícone de chave inglesa (manutenção)
-              const SizedBox(width: 8), // Espaço entre o ícone e o texto
+              // Espaço entre o ícone e o texto
               Flexible(
                 child: Text(
                   widget.vehicle.displayName,
@@ -592,6 +603,29 @@ class _MaintenancesViewState extends State<MaintenancesView> {
                       ],
                     ),
                   ),
+
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                              onPressed: () => context.push(
+                                '/personal-dashboard/maintenances',
+                              ),
+                              child: Text('Dashboard'),
+                            )
+                            .animate(
+                              onPlay: (controller) => controller.repeat(),
+                            )
+                            .shimmer(
+                              duration: 1500.ms,
+                              delay: 1000.ms,
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                      ],
+                    ),
+                  ),
                   _buildPendingSchedulesSection(),
                   Expanded(
                     child: ListView.builder(
@@ -599,134 +633,9 @@ class _MaintenancesViewState extends State<MaintenancesView> {
                       itemCount: _maintenances.length,
                       itemBuilder: (context, index) {
                         final m = _maintenances[index];
-                        return Card(
-                          color: AppTheme.surfaceDark,
-                          margin: const EdgeInsets.only(bottom: 12.0),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Wrap(
-                                        spacing: 8,
-                                        runSpacing: 4,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        children: [
-                                          if (m.revision)
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 3,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: Colors.amber.withValues(
-                                                  alpha: 0.15,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              child: const Text(
-                                                '🔧 REVISÃO',
-                                                style: TextStyle(
-                                                  color: Colors.amber,
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                          Text(
-                                            '${m.items.length} serviço(s)',
-                                            style: const TextStyle(
-                                              color: AppTheme.textLight,
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    AppTheme.buildSyncDeleteActions(
-                                      synced: m.synced,
-                                      onDelete: () => _deleteMaintenance(m.id!),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                ...m.items.map(
-                                  (item) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 6.0),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            '• ${item.typeName}: ${item.itemName}',
-                                            style: const TextStyle(
-                                              color: AppTheme.textLight,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ),
-                                        if (item.cost != null)
-                                          Text(
-                                            'R\$ ${item.cost!.toPtBr(2)}',
-                                            style: const TextStyle(
-                                              color: Colors.white70,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                if (m.description != null &&
-                                    m.description!.trim().isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    m.description!,
-                                    style: const TextStyle(
-                                      color: Colors.white60,
-                                      fontSize: 13,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ],
-                                const Divider(color: Colors.white10),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      '${formatDatePtBr(m.maintenanceDate)} • ${m.maintenanceMileage.toPtBr(0)} km',
-                                      style: const TextStyle(
-                                        color: Colors.grey,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    Text(
-                                      'R\$ ${m.totalCost.toPtBr(2)}',
-                                      style: const TextStyle(
-                                        color: AppTheme.accentPrimary,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
+                        return MaintenanceCard(
+                          maintenance: m,
+                          onDelete: () => _deleteMaintenance(m.id!),
                         );
                       },
                     ),

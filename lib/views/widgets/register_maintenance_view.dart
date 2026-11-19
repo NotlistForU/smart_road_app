@@ -267,190 +267,193 @@ class _RegisterMaintenanceViewState extends State<RegisterMaintenanceView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Registrar Manutenção')),
-      body: AppTheme.buildFormCard([
-        // 1. SELETOR DE MODO (Manutenção Avulsa vs Revisão Periódica)
-        Row(
-          children: [
-            Expanded(
-              child: _buildModeButton(
-                label: 'Manutenção Avulsa',
-                icon: Icons.build_outlined,
-                selected: !_isRevision,
-                onTap: () => _setMode(isRevision: false),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _buildModeButton(
-                label: 'Revisão Periódica',
-                icon: Icons.fact_check_outlined,
-                selected: _isRevision,
-                onTap: () => _setMode(isRevision: true),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // 2. QUILOMETRAGEM
-        AppTheme.buildFormField(
-          label:
-              'Quilometragem atual (Último KM: ${widget.vehicle.mileage.toPtBr(0)} km)',
-          controller: _mileageController,
-          hint: widget.vehicle.mileage.toPtBr(0),
-          inputFormatters: [ThousandsFormatter()],
-        ),
-
-        const Divider(color: Colors.white24, height: 28),
-
-        // 3. ETAPA 1: SERVIÇOS REALIZADOS
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              '1. Serviços(${_draftItems.length})',
-              style: const TextStyle(
-                color: AppTheme.accentPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            OutlinedButton.icon(
-              onPressed: _openItemsSelector,
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(
-                _draftItems.isEmpty ? 'Selecionar' : 'Adicionar mais',
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-
-        if (_draftItems.isEmpty)
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.accentPrimary,
-                side: const BorderSide(color: AppTheme.accentPrimary),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Registrar Manutenção')),
+        body: AppTheme.buildFormCard([
+          // 1. SELETOR DE MODO (Manutenção Avulsa vs Revisão Periódica)
+          Row(
+            children: [
+              Expanded(
+                child: _buildModeButton(
+                  label: 'Manutenção Avulsa',
+                  icon: Icons.build_outlined,
+                  selected: !_isRevision,
+                  onTap: () => _setMode(isRevision: false),
                 ),
               ),
-              onPressed: _openItemsSelector,
-              icon: const Icon(Icons.playlist_add_check),
-              label: Text(
-                _isRevision
-                    ? 'ABRIR CHECKLIST DE COMPONENTES'
-                    : 'SELECIONAR COMPONENTE(S)',
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildModeButton(
+                  label: 'Revisão Periódica',
+                  icon: Icons.fact_check_outlined,
+                  selected: _isRevision,
+                  onTap: () => _setMode(isRevision: true),
+                ),
               ),
-            ),
-          )
-        else
-          ...List.generate(_draftItems.length, _buildDraftServiceCard),
-
-        const Divider(color: Colors.white24, height: 28),
-
-        // 4. ETAPA 2: CUSTOS (SEPARADO DA SELEÇÃO)
-        const Text(
-          '2. Custos da Manutenção',
-          style: TextStyle(
-            color: AppTheme.accentPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
+            ],
           ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: ChoiceChip(
-                label: const Center(child: Text('Valor Total Fechado')),
-                selected: _useClosedPackagePrice,
-                selectedColor: AppTheme.accentPrimary,
-                backgroundColor: AppTheme.backgroundDark,
-                labelStyle: TextStyle(
-                  color: _useClosedPackagePrice
-                      ? Colors.white
-                      : AppTheme.textLight,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-                onSelected: (_) {
-                  setState(() => _useClosedPackagePrice = true);
-                },
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ChoiceChip(
-                label: const Center(child: Text('Por Serviço / Parcial')),
-                selected: !_useClosedPackagePrice,
-                selectedColor: AppTheme.accentPrimary,
-                backgroundColor: AppTheme.backgroundDark,
-                labelStyle: TextStyle(
-                  color: !_useClosedPackagePrice
-                      ? Colors.white
-                      : AppTheme.textLight,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-                onSelected: (_) {
-                  setState(() {
-                    _useClosedPackagePrice = false;
-                    _onItemCostsChanged();
-                  });
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-        if (!_useClosedPackagePrice && _draftItems.isNotEmpty) ...[
+          // 2. QUILOMETRAGEM
+          AppTheme.buildFormField(
+            label:
+                'Quilometragem atual (Último KM: ${widget.vehicle.mileage.toPtBr(0)} km)',
+            controller: _mileageController,
+            hint: widget.vehicle.mileage.toPtBr(0),
+            inputFormatters: [ThousandsFormatter()],
+          ),
+
+          const Divider(color: Colors.white24, height: 28),
+
+          // 3. ETAPA 1: SERVIÇOS REALIZADOS
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '1. Serviços(${_draftItems.length})',
+                style: const TextStyle(
+                  color: AppTheme.accentPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Visibility(
+                visible: _draftItems.isNotEmpty,
+                child: OutlinedButton.icon(
+                  onPressed: _openItemsSelector,
+                  icon: const Icon(Icons.add, size: 20),
+                  label: Text('Adicionar mais'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          if (_draftItems.isEmpty)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.accentPrimary,
+                  side: const BorderSide(color: AppTheme.accentPrimary),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: _openItemsSelector,
+                icon: const Icon(Icons.playlist_add_check),
+                label: Text(
+                  _isRevision
+                      ? 'ABRIR CHECKLIST DE COMPONENTES'
+                      : 'SELECIONAR COMPONENTE(S)',
+                ),
+              ),
+            )
+          else
+            ...List.generate(_draftItems.length, _buildDraftServiceCard),
+
+          const Divider(color: Colors.white24, height: 28),
+
+          // 4. ETAPA 2: CUSTOS (SEPARADO DA SELEÇÃO)
           const Text(
-            'Informe os custos conhecidos por serviço (deixe em branco os que estiverem em pacote):',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
-          ),
-          const SizedBox(height: 8),
-          ..._draftItems.map(_buildItemCostRow),
-          if (!_allItemsHaveCost && _partialItemsSum > 0)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                'Soma parcial informada: R\$ ${_partialItemsSum.toPtBr(2)} (informe o Valor Total geral abaixo)',
-                style: const TextStyle(color: Colors.amber, fontSize: 12),
-              ),
+            '2. Custos da Manutenção',
+            style: TextStyle(
+              color: AppTheme.accentPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
             ),
-          const SizedBox(height: 8),
-        ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: ChoiceChip(
+                  label: const Center(child: Text('Valor Total Fechado')),
+                  selected: _useClosedPackagePrice,
+                  selectedColor: AppTheme.accentPrimary,
+                  backgroundColor: AppTheme.backgroundDark,
+                  labelStyle: TextStyle(
+                    color: _useClosedPackagePrice
+                        ? Colors.white
+                        : AppTheme.textLight,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) {
+                    setState(() => _useClosedPackagePrice = true);
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ChoiceChip(
+                  label: const Center(child: Text('Por Serviço / Parcial')),
+                  selected: !_useClosedPackagePrice,
+                  selectedColor: AppTheme.accentPrimary,
+                  backgroundColor: AppTheme.backgroundDark,
+                  labelStyle: TextStyle(
+                    color: !_useClosedPackagePrice
+                        ? Colors.white
+                        : AppTheme.textLight,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) {
+                    setState(() {
+                      _useClosedPackagePrice = false;
+                      _onItemCostsChanged();
+                    });
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
 
-        AppTheme.buildFormField(
-          label: !_useClosedPackagePrice && _allItemsHaveCost
-              ? 'Valor Total Calculado (R\$)'
-              : 'Valor Total da Manutenção (R\$)',
-          controller: _totalPriceController,
-          hint: '0,00',
-          inputFormatters: [CurrencyInputFormatter()],
-        ),
-        const SizedBox(height: 16),
-        AppTheme.buildFormField(
-          label: 'Observação Geral (opcional)',
-          controller: _generalDescriptionController,
-          isNumber: false,
-          maxLines: 2,
-          hint: 'Ex: Revisão na concessionária / Garantia de 6 meses',
-        ),
-        const SizedBox(height: 24),
-        AppTheme.buildSaveButton(
-          label: 'SALVAR MANUTENÇÃO',
-          isSaving: _isSaving,
-          onPressed: _saveMaintenance,
-        ),
-      ]),
+          if (!_useClosedPackagePrice && _draftItems.isNotEmpty) ...[
+            const Text(
+              'Informe os custos conhecidos por serviço (deixe em branco os que estiverem em pacote):',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            ..._draftItems.map(_buildItemCostRow),
+            if (!_allItemsHaveCost && _partialItemsSum > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'Soma parcial informada: R\$ ${_partialItemsSum.toPtBr(2)} (informe o Valor Total geral abaixo)',
+                  style: const TextStyle(color: Colors.amber, fontSize: 12),
+                ),
+              ),
+            const SizedBox(height: 8),
+          ],
+
+          AppTheme.buildFormField(
+            label: !_useClosedPackagePrice && _allItemsHaveCost
+                ? 'Valor Total Calculado (R\$)'
+                : 'Valor Total da Manutenção (R\$)',
+            controller: _totalPriceController,
+            hint: '0,00',
+            inputFormatters: [CurrencyInputFormatter()],
+          ),
+          const SizedBox(height: 16),
+          AppTheme.buildFormField(
+            label: 'Observação Geral (opcional)',
+            controller: _generalDescriptionController,
+            isNumber: false,
+            maxLines: 2,
+            hint: 'Ex: Revisão na concessionária / Garantia de 6 meses',
+          ),
+          const SizedBox(height: 24),
+          AppTheme.buildSaveButton(
+            label: 'SALVAR MANUTENÇÃO',
+            isSaving: _isSaving,
+            onPressed: _saveMaintenance,
+          ),
+        ]),
+      ),
     );
   }
 

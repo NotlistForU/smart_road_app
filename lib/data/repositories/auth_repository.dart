@@ -34,9 +34,30 @@ class AuthRepository {
     return UserModel.fromJson(jsonDecode(raw));
   }
 
-  Future<void> registerUser(String name, String email, String password) async {
-    final dto = RegisterDTO(name: name, email: email, password: password);
+  Future<void> registerUser(
+    String name,
+    String email,
+    String password,
+    bool communitySharingEnabled,
+  ) async {
+    final dto = RegisterDTO(
+      name: name,
+      email: email,
+      password: password,
+      communitySharingEnabled: communitySharingEnabled,
+    );
     await apiService.register(dto);
     await authenticateUser(email, password);
+  }
+
+  Future<void> updateCommunitySharing(bool enabled) async {
+    final confirmed = await apiService.updateCommunitySharing(enabled);
+    final current = user;
+    final updated = UserModel(
+      name: current.name,
+      email: current.email,
+      communitySharingEnabled: confirmed,
+    );
+    await sharedPreferences.setString('user', jsonEncode(updated.toJson()));
   }
 }

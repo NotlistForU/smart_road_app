@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:smart_road_app/core/app_theme.dart';
+import 'package:smart_road_app/views/dashboard_page.dart';
 import 'package:smart_road_app/views/widgets/profile_view.dart';
-import 'package:smart_road_app/views/widgets/public_dashboard_view.dart';
 import 'package:smart_road_app/views/widgets/vehicles_view.dart';
-import 'widgets/dashboard_view.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -16,9 +15,8 @@ class _HomePageState extends State<HomePage> {
   int _currentIndex = 0; // Controla qual aba está selecionada
 
   final List<Widget> _pages = [
-    const DashboardView(),
     const VehiclesView(),
-    const PublicDashboardView(),
+    const DashboardPage(),
     const ProfileView(),
   ];
 
@@ -51,16 +49,12 @@ class _HomePageState extends State<HomePage> {
             BottomNavigationBarType.fixed, // Impede a barra de ficar "dançando"
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard),
-            label: "Dashboard",
-          ),
-          BottomNavigationBarItem(
             icon: Icon(Icons.directions_car),
             label: "Veículos",
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.bar_chart),
-            label: "Público",
+            icon: Icon(Icons.dashboard_outlined),
+            label: "Dashboard",
           ),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Perfil"),
         ],

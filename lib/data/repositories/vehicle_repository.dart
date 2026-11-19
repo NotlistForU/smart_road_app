@@ -177,12 +177,16 @@ class VehicleRepository with ChangeNotifier {
     }
     final Database db = await DatabaseApp.instance.database;
 
-    return await db.update(
+    final rows = await db.update(
       'vehicles',
       vehicle.toMap(),
       where: 'id = ?',
       whereArgs: [vehicle.id],
     );
+
+    notifyListeners();
+
+    return rows;
   }
 
   Future<int> delete(int id) async {

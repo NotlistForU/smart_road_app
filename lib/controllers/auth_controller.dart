@@ -66,13 +66,23 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  Future<bool> register(String name, String email, String password) async {
+  Future<bool> register(
+    String name,
+    String email,
+    String password,
+    bool communitySharingEnabled,
+  ) async {
     _status = AuthStatus.loading;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      await authRepository.registerUser(name, email, password);
+      await authRepository.registerUser(
+        name,
+        email,
+        password,
+        communitySharingEnabled,
+      );
       await _syncAll();
       _status = AuthStatus.authenticated;
       notifyListeners();
@@ -95,5 +105,18 @@ class AuthController extends ChangeNotifier {
     await vehicleRepository.clearSyncedData();
     _status = AuthStatus.unauthenticated;
     notifyListeners();
+  }
+
+  Future<bool> toggleCommunitySharing(bool enabled) async {
+    _errorMessage = null;
+    try {
+      await authRepository.updateCommunitySharing(enabled);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 
@@ -133,7 +134,15 @@ class AppTheme {
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: onPressed,
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add).animate(
+              onPlay: (controller) => controller.repeat()
+            ).shimmer(
+              duration: 1500.ms,
+              delay: 1000.ms,
+              color: Colors.white.withValues(
+                alpha:0.9,
+                ),
+              ),
             label: Text(buttonLabel),
           ),
         ],
@@ -176,7 +185,15 @@ class AppTheme {
         width: double.infinity,
         child: ElevatedButton.icon(
           onPressed: onPressed,
-          icon: const Icon(Icons.add),
+          icon: const Icon(Icons.add).animate(
+            onPlay: (controller) => controller.repeat()
+          ).shimmer(
+            duration: 1500.ms,
+            delay: 1000.ms,
+            color: Colors.white.withValues(
+              alpha:0.9,
+              ),
+            ),
           label: Text(label),
         ),
       ),

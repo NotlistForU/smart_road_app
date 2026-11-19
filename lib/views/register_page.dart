@@ -17,6 +17,8 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _obscurePassword = true;
   final _authController = sl<AuthController>();
 
+  bool _acceptCommunitySharing = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -104,7 +106,32 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 20),
+                  CheckboxListTile(
+                    value: _acceptCommunitySharing,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    onChanged: (value) {
+                      setState(() {
+                        _acceptCommunitySharing = value ?? false;
+                      });
+                    },
+                    title: const Text(
+                      'Aceito contribuir com meus indicadores para as comparações comunitárias.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: const Padding(
+                      padding: EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Seus registros de abastecimento e manutenção podem contribuir para indicadores comparativos consultados por outros usuários do Smart Road, sem exibir sua identidade diretamente.',
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   // Button
                   SizedBox(
                     width: double.infinity,
@@ -123,6 +150,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 _nameController.text,
                                 _emailController.text,
                                 _passwordController.text,
+                                _acceptCommunitySharing,
                               );
                               if (success) {
                                 if (context.mounted) {
@@ -132,7 +160,10 @@ class _RegisterPageState extends State<RegisterPage> {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text(_authController.errorMessage ?? 'Erro desconhecido'),
+                                      content: Text(
+                                        _authController.errorMessage ??
+                                            'Erro desconhecido',
+                                      ),
                                       backgroundColor: Colors.redAccent,
                                     ),
                                   );

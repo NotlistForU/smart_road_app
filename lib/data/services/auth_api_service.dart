@@ -62,6 +62,27 @@ class AuthApiService {
       throw _extractError(e, 'Erro ao redefinir a senha.');
     }
   }
+
+  Future<bool> updateCommunitySharing(bool enabled) async {
+    try {
+      final response = await dio.patch(
+        '/users/community-sharing',
+        data: {'enabled': enabled},
+      );
+      return response.data['communitySharingEnabled'] == true;
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw 'Sem conexão com o servidor. Não foi possível alterar a configuração agora.';
+      }
+      throw _extractError(
+        e,
+        'Erro ao atualizar preferência de compartilhamento.',
+      );
+    }
+  }
 }
 
 String _extractError(DioException e, String fallback) {

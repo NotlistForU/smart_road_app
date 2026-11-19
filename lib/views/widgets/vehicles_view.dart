@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_road_app/core/app_theme.dart';
 import 'package:smart_road_app/data/models/vehicle_model.dart';
@@ -240,7 +241,15 @@ class _VehiclesViewState extends State<VehiclesView> {
                                             icon: const Icon(
                                               Icons.edit_outlined,
                                               color: AppTheme.accentPrimary,
-                                            ),
+                                            ).animate(
+                                              onPlay: (controller) => controller.repeat()
+                                            ).shimmer(
+                                              duration: 1500.ms,
+                                              delay: 1000.ms,
+                                              color: Colors.white.withValues(
+                                                alpha:0.9,
+                                                ),
+                                              ),
                                             tooltip: "Apelido do veículo",
                                           ),
                                         ],

@@ -29,13 +29,14 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() {
     final dio = Dio(
       BaseOptions(
-        baseUrl:
-            // ========  IP DO COMPUTADOR ================ //
-           'http://192.168.1.13:8082/api', // For smartphone
+        baseUrl: 'https://smart-road-api.onrender.com/api',
+
+        // ========  IP DO COMPUTADOR ================ //
+        // 'http://192.168.1.13:8082/api', // For smartphone
         // 'http://localhost:8082/api', // For chrome test.
         //'http://10.0.2.2:8082/api', // Special IP address for the Android emulator to access the PC's localhost
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
+        connectTimeout: const Duration(seconds: 100),
+        receiveTimeout: const Duration(seconds: 100),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',

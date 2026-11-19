@@ -1,4 +1,5 @@
 class PublicSupplyModel {
+  final DateTime? supplyDate;
   final double costPerKm;
   final double? kmPerLiter;
   final double? kmPerKwh;
@@ -7,6 +8,7 @@ class PublicSupplyModel {
   final double? mjPerLiter;
   final double? mjPerKwh;
   PublicSupplyModel({
+    this.supplyDate,
     required this.costPerKm,
     this.kmPerLiter,
     this.kmPerKwh,
@@ -17,6 +19,9 @@ class PublicSupplyModel {
   });
   factory PublicSupplyModel.fromJson(Map<String, dynamic> json) {
     return PublicSupplyModel(
+      supplyDate: json['supplyDate'] != null
+          ? DateTime.tryParse(json['supplyDate'].toString())
+          : null,
       costPerKm: (json['costPerKm'] as num?)?.toDouble() ?? 0.0,
       kmPerLiter: (json['kmPerLiter'] as num?)?.toDouble(),
       kmPerKwh: (json['kmPerKwh'] as num?)?.toDouble(),
