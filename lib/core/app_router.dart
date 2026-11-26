@@ -87,15 +87,21 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/personal-dashboard/supplies',
       builder: (context, state) {
-        final month = state.extra as DateTime?;
-        return PersonalSuppliesDashboardPage(initialMonth: month);
+        final extra = state.extra;
+        return PersonalSuppliesDashboardPage(
+          initialMonth: extra is DateTime ? extra : null,
+          initialVehicle: extra is VehicleModel ? extra : null,
+        );
       },
     ),
     GoRoute(
       path: '/personal-dashboard/maintenances',
       builder: (context, state) {
-        final month = state.extra as DateTime?;
-        return PersonalMaintenanceDashboardPage(initialMonth: month);
+        final extra = state.extra;
+        return PersonalMaintenanceDashboardPage(
+          initialMonth: extra is DateTime ? extra : null,
+          initialVehicle: extra is VehicleModel ? extra : null,
+        );
       },
     ),
     GoRoute(

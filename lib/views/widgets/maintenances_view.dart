@@ -612,6 +612,7 @@ class _MaintenancesViewState extends State<MaintenancesView> {
                         TextButton(
                               onPressed: () => context.push(
                                 '/personal-dashboard/maintenances',
+                                extra: _vehicle,
                               ),
                               child: Text('Dashboard'),
                             )

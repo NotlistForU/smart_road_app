@@ -12,6 +12,7 @@ class SupplyRepository with ChangeNotifier {
   final VehicleRepository vehicleRepository;
   final SharedPreferences sharedPreferences;
   final Set<int> _syncingIds = {};
+  final Set<int> _syncingVehicleIds = {};
 
   SupplyRepository({
     required this.apiService,
@@ -131,6 +132,9 @@ class SupplyRepository with ChangeNotifier {
       return;
     }
 
+    if (_syncingVehicleIds.contains(vehicle.id)) return;
+    _syncingVehicleIds.add(vehicle.id!);
+
     final Database db = await DatabaseApp.instance.database;
 
     try {
@@ -165,6 +169,8 @@ class SupplyRepository with ChangeNotifier {
         }
       }
 
+      if (_syncingIds.isNotEmpty) return;
+
       // PASSO B: Baixar abastecimentos da API que não estão no SQLite
       final remoteSupplies = await apiService.getSuppliesByVehicle(
         vehicleApiId: vehicle.vehicleApiId!,
@@ -187,6 +193,8 @@ class SupplyRepository with ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Erro durante syncSuppliesForVehicle: $e');
+    } finally {
+      _syncingVehicleIds.remove(vehicle.id!);
     }
   }
 }

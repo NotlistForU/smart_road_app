@@ -14,6 +14,7 @@ class ProfileView extends StatefulWidget {
 
 class _ProfileViewState extends State<ProfileView> {
   bool _isUpdatingSharing = false;
+  bool _isSyncing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +129,42 @@ class _ProfileViewState extends State<ProfileView> {
                                       : 'Compartilhamento comunitário desativado.')
                                 : (auth.errorMessage ??
                                       'Erro ao salvar preferência.'),
+                          ),
+                          backgroundColor: ok ? Colors.green : Colors.redAccent,
+                        ),
+                      );
+                  },
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton.icon(
+            icon: _isSyncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync),
+            label: Text(_isSyncing ? 'SINCRONIZANDO...' : 'SINCRONIZAR AGORA'),
+            onPressed: _isSyncing
+                ? null
+                : () async {
+                    setState(() => _isSyncing = true);
+                    final ok = await auth.syncAll();
+                    if (!mounted) return;
+                    setState(() => _isSyncing = false);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context)
+                      ..clearSnackBars()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? 'Sincronização concluída.'
+                                : 'Não foi possível conectar ao servidor. Tente novamente.',
                           ),
                           backgroundColor: ok ? Colors.green : Colors.redAccent,
                         ),

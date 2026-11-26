@@ -120,7 +120,10 @@ class _RegisterVehiclesViewState extends State<RegisterVehiclesView> {
     try {
       final mileage =
           double.tryParse(
-            _mileageController.text.trim().replaceAll(',', '.'),
+            _mileageController.text
+                .trim()
+                .replaceAll('.', '')
+                .replaceAll(',', '.'),
           ) ??
           0.0;
       final vehicle = VehicleModel(
@@ -267,6 +270,7 @@ class _RegisterVehiclesViewState extends State<RegisterVehiclesView> {
                     ),
                     const SizedBox(height: 8),
                     TextField(
+                      inputFormatters: [ThousandsFormatter()],
                       controller: _mileageController,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,

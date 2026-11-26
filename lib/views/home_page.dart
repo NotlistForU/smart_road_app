@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_road_app/core/app_theme.dart';
 import 'package:smart_road_app/views/dashboard_page.dart';
-import 'package:smart_road_app/views/widgets/profile_view.dart';
+import 'package:smart_road_app/views/profile_page.dart';
 import 'package:smart_road_app/views/widgets/vehicles_view.dart';
 
 class HomePage extends StatefulWidget {

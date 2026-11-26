@@ -27,14 +27,15 @@ class AuthController extends ChangeNotifier {
   bool get isLoading => _status == AuthStatus.loading;
   bool get isAuthenticated => _status == AuthStatus.authenticated;
 
-  Future<void> _syncAll() async {
+  Future<bool> syncAll() async {
     final ok = await vehicleRepository.syncVehicles();
-    if (!ok) return;
+    if (!ok) return false;
     final vehicles = await vehicleRepository.findAll();
     for (final v in vehicles) {
       await supplyRepository.syncSuppliesForVehicle(v);
       await maintenanceRepository.syncMaintenancesForVehicle(v);
     }
+    return true;
   }
 
   void checkAuthStatus() {
@@ -54,7 +55,7 @@ class AuthController extends ChangeNotifier {
 
     try {
       await authRepository.authenticateUser(email, password);
-      await _syncAll();
+      await syncAll();
       _status = AuthStatus.authenticated;
       notifyListeners();
       return true;
@@ -83,7 +84,7 @@ class AuthController extends ChangeNotifier {
         password,
         communitySharingEnabled,
       );
-      await _syncAll();
+      await syncAll();
       _status = AuthStatus.authenticated;
       notifyListeners();
       return true;

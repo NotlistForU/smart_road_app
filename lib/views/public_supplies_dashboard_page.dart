@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:smart_road_app/core/app_theme.dart';
 import 'package:smart_road_app/data/models/pubblic_dashboard_model.dart';
 import 'package:smart_road_app/views/widgets/public_supplies_chart_sheet.dart';
+import 'package:smart_road_app/views/widgets/supply_card.dart';
 
 class PublicSuppliesDashboardPage extends StatefulWidget {
   final List<PublicSupplyModel> supplies;
@@ -118,153 +119,129 @@ class _PublicSuppliesDashboardPageState
     final monthLabel =
         '${widget.month.month.toString().padLeft(2, '0')}/${widget.month.year}';
 
-    return Scaffold(
-      appBar: AppBar(title: Text('Abastecimentos ($monthLabel)')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.vehicleLabel,
-                  style: const TextStyle(
-                    color: AppTheme.textLight,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(title: Text('Abastecimentos ($monthLabel)')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.vehicleLabel,
+                    style: const TextStyle(
+                      color: AppTheme.textLight,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              ChoiceChip(
-                label: const Text('Mediana'),
-                selected: !_useMode,
-                onSelected: (_) => setState(() => _useMode = false),
-              ),
-              const SizedBox(width: 6),
-              ChoiceChip(
-                label: const Text('Moda'),
-                selected: _useMode,
-                onSelected: (_) => setState(() => _useMode = true),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              _buildMetricTile(
-                isHybrid ? '$statLabel km/MJ' : '$statLabel consumo',
-                statConsumption != null
-                    ? isHybrid
-                          ? '${statConsumption.toPtBr(2)} km/MJ'
-                          : '${statConsumption.toPtBr(1)} ${useElectric ? 'km/kWh' : 'km/L'}'
-                    : '-',
-              ),
-              const SizedBox(width: 10),
-              _buildMetricTile(
-                '$statLabel custo/km',
-                statCostPerKm != null ? 'R\$ ${statCostPerKm.toPtBr(2)}' : '-',
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _buildMetricTile(
-                isHybrid ? 'Energia ($statLabel)' : '$statLabel km/MJ',
-                isHybrid
-                    ? (statFuelPct != null
-                          ? '${(statFuelPct * 100).toPtBr(0)}% L • ${((1 - statFuelPct) * 100).toPtBr(0)}% kWh'
-                          : '-')
-                    : (statKmMj != null ? '${statKmMj.toPtBr(2)} km/MJ' : '-'),
-              ),
-              const SizedBox(width: 10),
-              _buildMetricTile('Registros', '${widget.supplies.length}'),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Registros da comunidade (${widget.supplies.length})',
-                  style: const TextStyle(
-                    color: AppTheme.textLight,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                ChoiceChip(
+                  label: const Text('Mediana'),
+                  selected: !_useMode,
+                  onSelected: (_) => setState(() => _useMode = false),
+                ),
+                const SizedBox(width: 6),
+                ChoiceChip(
+                  label: const Text('Moda'),
+                  selected: _useMode,
+                  onSelected: (_) => setState(() => _useMode = true),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _buildMetricTile(
+                  isHybrid ? '$statLabel km/MJ' : '$statLabel consumo',
+                  statConsumption != null
+                      ? isHybrid
+                            ? '${statConsumption.toPtBr(2)} km/MJ'
+                            : '${statConsumption.toPtBr(1)} ${useElectric ? 'km/kWh' : 'km/L'}'
+                      : '-',
+                ),
+                const SizedBox(width: 10),
+                _buildMetricTile(
+                  '$statLabel custo/km',
+                  statCostPerKm != null
+                      ? 'R\$ ${statCostPerKm.toPtBr(2)}'
+                      : '-',
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                _buildMetricTile(
+                  isHybrid ? 'Energia ($statLabel)' : '$statLabel km/MJ',
+                  isHybrid
+                      ? (statFuelPct != null
+                            ? '${(statFuelPct * 100).toPtBr(0)}% L • ${((1 - statFuelPct) * 100).toPtBr(0)}% kWh'
+                            : '-')
+                      : (statKmMj != null
+                            ? '${statKmMj.toPtBr(2)} km/MJ'
+                            : '-'),
+                ),
+                const SizedBox(width: 10),
+                _buildMetricTile('Registros', '${widget.supplies.length}'),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Registros da comunidade (${widget.supplies.length})',
+                    style: const TextStyle(
+                      color: AppTheme.textLight,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
-              OutlinedButton.icon(
-                onPressed: widget.supplies.isEmpty
-                    ? null
-                    : () {
-                        final primaryUnit = isHybrid
-                            ? 'km/MJ'
-                            : (useElectric ? 'km/kWh' : 'km/L');
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: AppTheme.surfaceDark,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(20),
+                OutlinedButton.icon(
+                  onPressed: widget.supplies.isEmpty
+                      ? null
+                      : () {
+                          final primaryUnit = isHybrid
+                              ? 'km/MJ'
+                              : (useElectric ? 'km/kWh' : 'km/L');
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: AppTheme.surfaceDark,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(20),
+                              ),
                             ),
-                          ),
-                          builder: (_) => PublicSuppliesChartSheet(
-                            primaryLabel: primaryUnit,
-                            primaryUnit: primaryUnit,
-                            primaryDecimals: isHybrid ? 2 : 1,
-                            isHybrid: isHybrid,
-                            useElectric: useElectric,
-                            supplies: widget.supplies,
-                          ),
-                        );
-                      },
-                icon: const Icon(Icons.bar_chart, size: 18),
-                label: const Text('Ver gráfico'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...widget.supplies.map((s) {
-            final consumption = s.kmPerLiter != null
-                ? '${s.kmPerLiter!.toPtBr(1)} km/L'
-                : s.kmPerKwh != null
-                ? '${s.kmPerKwh!.toPtBr(1)} km/kWh'
-                : s.kmPerMj != null
-                ? '${s.kmPerMj!.toPtBr(2)} km/MJ'
-                : '-';
-            final subtitle = s.key != null
-                ? '${(s.key! * 100).toPtBr(0)}% L • ${((1 - s.key!) * 100).toPtBr(0)}% kWh'
-                : (s.kmPerLiter != null || s.kmPerKwh != null) &&
-                      s.kmPerMj != null
-                ? '${s.kmPerMj!.toPtBr(2)} km/MJ'
-                : null;
-            return Card(
-              color: AppTheme.surfaceDark,
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                title: Text(
-                  consumption,
-                  style: const TextStyle(
-                    color: AppTheme.textLight,
-                    fontWeight: FontWeight.w600,
-                  ),
+                            builder: (_) => PublicSuppliesChartSheet(
+                              primaryLabel: primaryUnit,
+                              primaryUnit: primaryUnit,
+                              primaryDecimals: isHybrid ? 2 : 1,
+                              isHybrid: isHybrid,
+                              useElectric: useElectric,
+                              supplies: widget.supplies,
+                            ),
+                          );
+                        },
+                  icon: const Icon(Icons.bar_chart, size: 18),
+                  label: const Text('Ver gráfico'),
                 ),
-                subtitle: subtitle != null
-                    ? Text(subtitle, style: const TextStyle(color: Colors.grey))
-                    : null,
-                trailing: Text(
-                  'R\$ ${s.costPerKm.toPtBr(2)}/km',
-                  style: const TextStyle(
-                    color: Colors.blueAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            ...widget.supplies.map((s) {
+              final vType = s.kmPerMj != null
+                  ? 'PLUGIN_HYBRID'
+                  : s.kmPerKwh != null
+                  ? 'ELECTRIC'
+                  : 'COMBUSTION';
+              return SupplyCard(supply: s.toSupplyModel(), vehicleType: vType);
+            }),
+          ],
+        ),
       ),
     );
   }

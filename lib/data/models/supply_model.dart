@@ -104,6 +104,7 @@ class SupplyModel {
       case 'DIESEL':
         return 'DIESEL';
     }
+    return null;
   }
 
   SupplyModel copyWith({

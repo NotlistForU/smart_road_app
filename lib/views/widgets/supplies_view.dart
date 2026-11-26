@@ -170,8 +170,10 @@ class _SuppliesViewState extends State<SuppliesView> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         TextButton(
-                              onPressed: () =>
-                                  context.push('/personal-dashboard/supplies'),
+                              onPressed: () => context.push(
+                                '/personal-dashboard/supplies',
+                                extra: _vehicle,
+                              ),
                               child: const Text('Dashboard'),
                             )
                             .animate(

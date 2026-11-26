@@ -238,18 +238,24 @@ class _VehiclesViewState extends State<VehiclesView> {
                                           IconButton(
                                             onPressed: () =>
                                                 _renameVehicle(vehicle),
-                                            icon: const Icon(
-                                              Icons.edit_outlined,
-                                              color: AppTheme.accentPrimary,
-                                            ).animate(
-                                              onPlay: (controller) => controller.repeat()
-                                            ).shimmer(
-                                              duration: 1500.ms,
-                                              delay: 1000.ms,
-                                              color: Colors.white.withValues(
-                                                alpha:0.9,
-                                                ),
-                                              ),
+                                            icon:
+                                                const Icon(
+                                                      Icons.edit_outlined,
+                                                      color: AppTheme
+                                                          .accentPrimary,
+                                                    )
+                                                    .animate(
+                                                      onPlay: (controller) =>
+                                                          controller.repeat(),
+                                                    )
+                                                    .shimmer(
+                                                      duration: 1500.ms,
+                                                      delay: 1000.ms,
+                                                      color: Colors.white
+                                                          .withValues(
+                                                            alpha: 0.9,
+                                                          ),
+                                                    ),
                                             tooltip: "Apelido do veículo",
                                           ),
                                         ],
@@ -269,7 +275,7 @@ class _VehiclesViewState extends State<VehiclesView> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  "Ano: ${vehicle.modelYear ?? '-'} • Tipo: ${vehicle.vehicleType} • ${vehicle.mileage.toPtBr(0)} km",
+                                  "Ano: ${vehicle.modelYear ?? '-'}\nTipo: ${vehicle.vehicleType} • ${vehicle.mileage.toPtBr(0)} km",
                                   style: const TextStyle(color: Colors.grey),
                                 ),
                               ],

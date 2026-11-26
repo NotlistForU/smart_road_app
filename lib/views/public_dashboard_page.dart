@@ -256,120 +256,124 @@ class _PublicDashboardPageState extends State<PublicDashboardPage> {
     final medianMaintPrice = _median(maintPrices);
     final revisionsCount = _maintenances.where((m) => m.revision).length;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard da Comunidade')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildMonthSelector(),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<CatalogBrand>(
-            initialValue: _selectedBrand,
-            dropdownColor: AppTheme.surfaceDark,
-            decoration: const InputDecoration(labelText: 'Marca'),
-            items: _brands
-                .map((b) => DropdownMenuItem(value: b, child: Text(b.name)))
-                .toList(),
-            onChanged: _onBrandChanged,
-          ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<CatalogModel>(
-            initialValue: _selectedModel,
-            dropdownColor: AppTheme.surfaceDark,
-            decoration: const InputDecoration(labelText: 'Modelo'),
-            items: _models
-                .map(
-                  (m) => DropdownMenuItem(
-                    value: m,
-                    child: Text('${m.name} (${m.modelYear})'),
-                  ),
-                )
-                .toList(),
-            onChanged: _onModelChanged,
-          ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<CatalogVersion>(
-            initialValue: _selectedVersion,
-            dropdownColor: AppTheme.surfaceDark,
-            decoration: const InputDecoration(labelText: 'Versão'),
-            items: _versions
-                .map((v) => DropdownMenuItem(value: v, child: Text(v.name)))
-                .toList(),
-            onChanged: (v) {
-              setState(() => _selectedVersion = v);
-              _loadPublicData();
-            },
-          ),
-          const SizedBox(height: 16),
-          if (_isLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(color: AppTheme.accentPrimary),
-              ),
-            )
-          else if (_selectedVersion == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(
-                  'Selecione marca, modelo e versão para ver os dados.',
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ),
-            )
-          else ...[
-            _buildSummaryCard(
-              icon: Icons.local_gas_station,
-              color: Colors.blueAccent,
-              title: 'Abastecimentos da Comunidade',
-              subtitle: '${_supplies.length} registros no mês',
-              mainValue: medianConsumption != null
-                  ? isHybrid
-                        ? '${medianConsumption.toPtBr(2)} km/MJ'
-                        : '${medianConsumption.toPtBr(1)} ${useElectric ? 'km/kWh' : 'km/L'}'
-                  : 'Sem dados',
-              footer: medianCostPerKm != null
-                  ? 'Mediana custo/km: R\$ ${medianCostPerKm.toPtBr(2)}'
-                  : 'Sem custo/km registrado',
-              onDetailsTap: _supplies.isEmpty
-                  ? null
-                  : () => context.push(
-                      '/public-dashboard/supplies',
-                      extra: {
-                        'supplies': _supplies,
-                        'month': _selectedMonth,
-                        'vehicleLabel':
-                            '${_selectedBrand?.name ?? ''} ${_selectedModel?.name ?? ''} ${_selectedVersion?.name ?? ''}'
-                                .trim(),
-                      },
-                    ),
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Dashboard da Comunidade')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _buildMonthSelector(),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<CatalogBrand>(
+              initialValue: _selectedBrand,
+              dropdownColor: AppTheme.surfaceDark,
+              decoration: const InputDecoration(labelText: 'Marca'),
+              items: _brands
+                  .map((b) => DropdownMenuItem(value: b, child: Text(b.name)))
+                  .toList(),
+              onChanged: _onBrandChanged,
             ),
             const SizedBox(height: 10),
-            _buildSummaryCard(
-              icon: Icons.build_outlined,
-              color: Colors.amberAccent,
-              title: 'Manutenções da Comunidade',
-              subtitle: '${_maintenances.length} registros no mês',
-              mainValue: medianMaintPrice != null
-                  ? 'R\$ ${medianMaintPrice.toPtBr(2)}'
-                  : 'Sem dados',
-              footer: 'Mediana por manutenção • $revisionsCount revisões',
-              onDetailsTap: _maintenances.isEmpty
-                  ? null
-                  : () => context.push(
-                      '/public-dashboard/maintenances',
-                      extra: {
-                        'maintenances': _maintenances,
-                        'month': _selectedMonth,
-                        'vehicleLabel':
-                            '${_selectedBrand?.name ?? ''} ${_selectedModel?.name ?? ''} ${_selectedVersion?.name ?? ''}'
-                                .trim(),
-                      },
+            DropdownButtonFormField<CatalogModel>(
+              initialValue: _selectedModel,
+              dropdownColor: AppTheme.surfaceDark,
+              decoration: const InputDecoration(labelText: 'Modelo'),
+              items: _models
+                  .map(
+                    (m) => DropdownMenuItem(
+                      value: m,
+                      child: Text('${m.name} (${m.modelYear})'),
                     ),
+                  )
+                  .toList(),
+              onChanged: _onModelChanged,
             ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<CatalogVersion>(
+              initialValue: _selectedVersion,
+              dropdownColor: AppTheme.surfaceDark,
+              decoration: const InputDecoration(labelText: 'Versão'),
+              items: _versions
+                  .map((v) => DropdownMenuItem(value: v, child: Text(v.name)))
+                  .toList(),
+              onChanged: (v) {
+                setState(() => _selectedVersion = v);
+                _loadPublicData();
+              },
+            ),
+            const SizedBox(height: 16),
+            if (_isLoading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(
+                    color: AppTheme.accentPrimary,
+                  ),
+                ),
+              )
+            else if (_selectedVersion == null)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    'Selecione marca, modelo e versão para ver os dados.',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ),
+              )
+            else ...[
+              _buildSummaryCard(
+                icon: Icons.local_gas_station,
+                color: Colors.blueAccent,
+                title: 'Abastecimentos da Comunidade',
+                subtitle: '${_supplies.length} registros no mês',
+                mainValue: medianConsumption != null
+                    ? isHybrid
+                          ? '${medianConsumption.toPtBr(2)} km/MJ'
+                          : '${medianConsumption.toPtBr(1)} ${useElectric ? 'km/kWh' : 'km/L'}'
+                    : 'Sem dados',
+                footer: medianCostPerKm != null
+                    ? 'Mediana custo/km: R\$ ${medianCostPerKm.toPtBr(2)}'
+                    : 'Sem custo/km registrado',
+                onDetailsTap: _supplies.isEmpty
+                    ? null
+                    : () => context.push(
+                        '/public-dashboard/supplies',
+                        extra: {
+                          'supplies': _supplies,
+                          'month': _selectedMonth,
+                          'vehicleLabel':
+                              '${_selectedBrand?.name ?? ''} ${_selectedModel?.name ?? ''} ${_selectedVersion?.name ?? ''}'
+                                  .trim(),
+                        },
+                      ),
+              ),
+              const SizedBox(height: 10),
+              _buildSummaryCard(
+                icon: Icons.build_outlined,
+                color: Colors.amberAccent,
+                title: 'Manutenções da Comunidade',
+                subtitle: '${_maintenances.length} registros no mês',
+                mainValue: medianMaintPrice != null
+                    ? 'R\$ ${medianMaintPrice.toPtBr(2)}'
+                    : 'Sem dados',
+                footer: 'Mediana por manutenção • $revisionsCount revisões',
+                onDetailsTap: _maintenances.isEmpty
+                    ? null
+                    : () => context.push(
+                        '/public-dashboard/maintenances',
+                        extra: {
+                          'maintenances': _maintenances,
+                          'month': _selectedMonth,
+                          'vehicleLabel':
+                              '${_selectedBrand?.name ?? ''} ${_selectedModel?.name ?? ''} ${_selectedVersion?.name ?? ''}'
+                                  .trim(),
+                        },
+                      ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

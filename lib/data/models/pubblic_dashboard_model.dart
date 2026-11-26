@@ -1,3 +1,5 @@
+import 'package:smart_road_app/data/models/supply_model.dart';
+
 class PublicSupplyModel {
   final DateTime? supplyDate;
   final double costPerKm;
@@ -7,6 +9,11 @@ class PublicSupplyModel {
   final double? key;
   final double? mjPerLiter;
   final double? mjPerKwh;
+  final double? kilometersTraveled;
+  final double? liters;
+  final double? kwh;
+  final String? fuelType;
+  final double? totalCost;
   PublicSupplyModel({
     this.supplyDate,
     required this.costPerKm,
@@ -16,6 +23,11 @@ class PublicSupplyModel {
     this.key,
     this.mjPerLiter,
     this.mjPerKwh,
+    this.kilometersTraveled,
+    this.liters,
+    this.kwh,
+    this.fuelType,
+    this.totalCost,
   });
   factory PublicSupplyModel.fromJson(Map<String, dynamic> json) {
     return PublicSupplyModel(
@@ -29,6 +41,33 @@ class PublicSupplyModel {
       key: (json['key'] as num?)?.toDouble(),
       mjPerLiter: (json['mjPerLiter'] as num?)?.toDouble(),
       mjPerKwh: (json['mjPerKwh'] as num?)?.toDouble(),
+      kilometersTraveled: (json['kilometersTraveled'] as num?)?.toDouble(),
+      liters: (json['liters'] as num?)?.toDouble(),
+      kwh: (json['kwh'] as num?)?.toDouble(),
+      fuelType: json['fuelType']?.toString(),
+      totalCost: (json['totalCost'] as num?)?.toDouble(),
+    );
+  }
+
+  SupplyModel toSupplyModel() {
+    double? pricePerLiter;
+    double? pricePerKwh;
+    if (totalCost != null) {
+      if (liters != null && liters! > 0) {
+        pricePerLiter = totalCost! / liters!;
+      } else if (kwh != null && kwh! > 0) {
+        pricePerKwh = totalCost! / kwh!;
+      }
+    }
+    return SupplyModel(
+      vehicleId: 0,
+      supplyDate: supplyDate ?? DateTime.now(),
+      kilometersTraveled: kilometersTraveled ?? 0.0,
+      fuelType: fuelType,
+      liters: liters,
+      kwh: kwh,
+      pricePerLiter: pricePerLiter,
+      pricePerKwh: pricePerKwh,
     );
   }
 }
@@ -36,13 +75,19 @@ class PublicSupplyModel {
 class PublicMaintenanceItemModel {
   final String tagName;
   final double? cost;
+  final double? intervalKm;
 
-  PublicMaintenanceItemModel({required this.tagName, this.cost});
+  PublicMaintenanceItemModel({
+    required this.tagName,
+    this.cost,
+    this.intervalKm,
+  });
 
   factory PublicMaintenanceItemModel.fromJson(Map<String, dynamic> json) {
     return PublicMaintenanceItemModel(
       tagName: (json['tagName'] as String?) ?? '',
       cost: (json['cost'] as num?)?.toDouble(),
+      intervalKm: (json['intervalKm'] as num?)?.toDouble(),
     );
   }
 }

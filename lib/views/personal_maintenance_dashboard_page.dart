@@ -13,8 +13,13 @@ import 'package:smart_road_app/views/widgets/maintenance_card.dart';
 
 class PersonalMaintenanceDashboardPage extends StatefulWidget {
   final DateTime? initialMonth;
+  final VehicleModel? initialVehicle;
 
-  const PersonalMaintenanceDashboardPage({super.key, this.initialMonth});
+  const PersonalMaintenanceDashboardPage({
+    super.key,
+    this.initialMonth,
+    this.initialVehicle,
+  });
 
   @override
   State<PersonalMaintenanceDashboardPage> createState() =>
@@ -28,8 +33,8 @@ class _PersonalMaintenanceDashboardPageState
   final _publicService = sl<PublicDashboardService>();
 
   bool _isLoading = true;
-  bool _useMode = false; // false = Mediana, true = Moda
   late DateTime _selectedMonth;
+  late VehicleModel? _initialVehicleContext;
   List<VehicleModel> _vehicles = [];
   VehicleModel? _selectedVehicle;
   List<MaintenanceModel> _maintenances = [];
@@ -39,6 +44,7 @@ class _PersonalMaintenanceDashboardPageState
   void initState() {
     super.initState();
     final base = widget.initialMonth ?? DateTime.now();
+    _initialVehicleContext = widget.initialVehicle;
     _selectedMonth = DateTime(base.year, base.month);
     _loadData();
   }
@@ -54,10 +60,15 @@ class _PersonalMaintenanceDashboardPageState
 
     VehicleModel? initialVehicle;
     if (vehicles.isNotEmpty) {
-      initialVehicle = vehicles.firstWhere(
-        (v) => v.versionId != null,
-        orElse: () => vehicles.first,
-      );
+      initialVehicle = _initialVehicleContext != null
+          ? vehicles.firstWhere(
+              (v) => v.id == _initialVehicleContext!.id,
+              orElse: () => vehicles.first,
+            )
+          : vehicles.firstWhere(
+              (v) => v.versionId != null,
+              orElse: () => vehicles.first,
+            );
     }
 
     if (!mounted) return;
@@ -158,16 +169,125 @@ class _PersonalMaintenanceDashboardPageState
     return best.reduce((a, b) => a + b) / best.length;
   }
 
-  Widget _buildCommunityCard({
-    required double? personalAvg,
-    required List<double> publicValues,
-  }) {
-    final bool amodal = _mode(publicValues) == null;
-    final publicRef = _useMode ? _mode(publicValues) : _median(publicValues);
-    final statLabel = _useMode ? 'Moda' : 'Mediana';
-    double? diffPercent;
-    if (personalAvg != null && publicRef != null && publicRef > 0) {
-      diffPercent = ((personalAvg - publicRef) / publicRef) * 100;
+  Widget _buildItemComparisonCard() {
+    final vehicle = _selectedVehicle;
+    if (vehicle == null) return const SizedBox.shrink();
+
+    const minSample = 3;
+    String norm(String s) => s.trim().toLowerCase();
+
+    final pubCosts = <String, List<double>>{};
+    final pubKms = <String, List<double>>{};
+    final pubIntervals = <String, List<double>>{};
+
+    for (final p in _publicMaintenances) {
+      for (final it in p.items) {
+        final key = norm(it.tagName);
+        if (key.isEmpty) continue;
+        final cost = it.cost ?? (p.items.length == 1 ? p.totalPrice : null);
+        if (cost != null && cost > 0) {
+          pubCosts.putIfAbsent(key, () => []).add(cost);
+        }
+        if (it.intervalKm != null && it.intervalKm! > 0) {
+          pubIntervals.putIfAbsent(key, () => []).add(it.intervalKm!);
+        }
+        if (p.maintenanceMileage > 0) {
+          pubKms.putIfAbsent(key, () => []).add(p.maintenanceMileage);
+        }
+      }
+    }
+
+    final myCosts = <String, List<double>>{};
+    final myLastKm = <String, double>{};
+    final myNames = <String, String>{};
+    final myKms = <String, List<double>>{};
+
+    for (final m in _maintenances.where((m) => m.vehicleId == vehicle.id)) {
+      for (final it in m.items) {
+        final key = norm(it.itemName);
+        myNames[key] = it.itemName;
+        myKms.putIfAbsent(key, () => []).add(m.maintenanceMileage);
+        final cost = it.cost ?? (m.items.length == 1 ? m.totalCost : null);
+        if (cost != null && cost > 0) {
+          myCosts.putIfAbsent(key, () => []).add(cost);
+        }
+        if (m.maintenanceMileage > (myLastKm[key] ?? 0)) {
+          myLastKm[key] = m.maintenanceMileage;
+        }
+      }
+    }
+
+    // Só itens que você tem E a comunidade tem amostra mínima
+    final keys = myNames.keys
+        .where((k) => (pubCosts[k]?.length ?? 0) >= minSample)
+        .toList();
+
+    final rows = <Widget>[];
+    for (final k in keys.take(6)) {
+      final mine = myCosts[k];
+      final myAvg = (mine != null && mine.isNotEmpty)
+          ? mine.reduce((a, b) => a + b) / mine.length
+          : null;
+      final pubMed = _median(pubCosts[k]!)!;
+      final pubKm = (pubKms[k]?.length ?? 0) >= minSample
+          ? _median(pubKms[k]!)
+          : null;
+      final diff = (myAvg != null && pubMed > 0)
+          ? ((myAvg - pubMed) / pubMed) * 100
+          : null;
+
+      final pubInt = (pubIntervals[k]?.length ?? 0) >= minSample
+          ? _median(pubIntervals[k]!)
+          : null;
+      double? myInt;
+      final ks = [...(myKms[k] ?? <double>[])]..sort();
+      if (ks.length >= 2) {
+        myInt = (ks.last - ks.first) / (ks.length - 1);
+      }
+
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                myNames[k]!,
+                style: const TextStyle(
+                  color: AppTheme.textLight,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              if (myAvg != null)
+                Text(
+                  'Você:\n• R\$ ${myAvg.toPtBr(2)}\nComunidade (mediana):\n• R\$ ${pubMed.toPtBr(2)} '
+                  '(${pubCosts[k]!.length} registros)'
+                  '${diff != null ? ' • ${diff >= 0 ? '+' : ''}${diff.toPtBr(1)}%' : ''}',
+                  style: TextStyle(
+                    color: (diff ?? 0) <= 0
+                        ? Colors.greenAccent
+                        : Colors.orangeAccent,
+                    fontSize: 13,
+                  ),
+                ),
+              if (pubInt != null)
+                Text(
+                  myInt != null
+                      ? 'Você troca a cada ${myInt.toPtBr(0)} km\nComunidade (mediana): a cada ${pubInt.toPtBr(0)} km'
+                      : 'Comunidade costuma trocar a cada ${pubInt.toPtBr(0)} km (mediana)',
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                )
+              else if (pubKm != null)
+                Text(
+                  'Seu último: ${myLastKm[k]!.toPtBr(0)} km\n'
+                  'Comunidade costuma fazer por volta de ${pubKm.toPtBr(0)} km',
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+            ],
+          ),
+        ),
+      );
     }
 
     return Card(
@@ -178,62 +298,22 @@ class _PersonalMaintenanceDashboardPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Você vs Comunidade',
-                    style: TextStyle(
-                      color: AppTheme.textLight,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                ChoiceChip(
-                  label: const Text('Mediana'),
-                  selected: !_useMode,
-                  onSelected: (_) => setState(() => _useMode = false),
-                ),
-                const SizedBox(width: 6),
-                Visibility(
-                  visible: !amodal,
-                  child: ChoiceChip(
-                    label: const Text('Moda'),
-                    selected: _useMode,
-                    onSelected: (_) => setState(() => _useMode = true),
-                  ),
-                ),
-              ],
+            const Text(
+              'Você vs Comunidade (por item)',
+              style: TextStyle(
+                color: AppTheme.textLight,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 12),
-            if (personalAvg == null || publicRef == null || diffPercent == null)
+            if (rows.isEmpty)
               const Text(
-                'Sem dados suficientes da comunidade para comparar este veículo.',
+                'Sem itens em comum com amostra suficiente da comunidade (mín. 3 registros).',
                 style: TextStyle(color: Colors.grey),
               )
-            else ...[
-              Text(
-                'Seu ticket médio: R\$ ${personalAvg.toPtBr(2)} \n$statLabel pública: R\$ ${publicRef.toPtBr(2)}',
-                style: const TextStyle(color: Colors.grey, fontSize: 13),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                diffPercent.abs() < 0.05
-                    ? 'Seu gasto médio está igual ao da comunidade'
-                    : diffPercent < 0
-                    ? '${diffPercent.abs().toPtBr(1)}% mais econômico que a comunidade'
-                    : '+${diffPercent.toPtBr(1)}% acima da comunidade',
-                style: TextStyle(
-                  color: diffPercent.abs() < 0.05
-                      ? Colors.grey
-                      : diffPercent < 0
-                      ? Colors.greenAccent
-                      : Colors.orangeAccent,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+            else
+              ...rows,
           ],
         ),
       ),
@@ -246,13 +326,18 @@ class _PersonalMaintenanceDashboardPageState
     final vehicleMaintenances = _maintenances
         .where((m) => m.vehicleId == vehicle.id)
         .toList();
-    // Agrupa as quilometragens registradas por itemId
+    // Agrupa as quilometragens e custos registrados por itemId
     final kmsByItem = <int, List<double>>{};
+    final costsByItem = <int, List<double>>{};
     final nameByItem = <int, String>{};
     for (final m in vehicleMaintenances) {
       for (final item in m.items) {
         nameByItem[item.itemId] = item.itemName;
         kmsByItem.putIfAbsent(item.itemId, () => []).add(m.maintenanceMileage);
+        final cost = item.cost ?? (m.items.length == 1 ? m.totalCost : null);
+        if (cost != null && cost > 0) {
+          costsByItem.putIfAbsent(item.itemId, () => []).add(cost);
+        }
       }
     }
     final predictions = <_ItemPrediction>[];
@@ -276,6 +361,10 @@ class _PersonalMaintenanceDashboardPageState
       final lastKm = kms.last;
       final predictedNextKm = lastKm + avg;
       final remainingKm = predictedNextKm - vehicle.mileage;
+      final itemCosts = costsByItem[entry.key] ?? [];
+      final estimatedCost = itemCosts.isNotEmpty
+          ? itemCosts.reduce((a, b) => a + b) / itemCosts.length
+          : null;
       predictions.add(
         _ItemPrediction(
           itemName: nameByItem[entry.key]!,
@@ -286,6 +375,7 @@ class _PersonalMaintenanceDashboardPageState
           lastKm: lastKm,
           predictedNextKm: predictedNextKm,
           remainingKm: remainingKm,
+          estimatedCost: estimatedCost,
         ),
       );
     }
@@ -299,6 +389,7 @@ class _PersonalMaintenanceDashboardPageState
     final next = _calculateNextPrediction();
     final currentKm = _selectedVehicle?.mileage ?? 0;
     return Card(
+      margin: EdgeInsets.zero,
       color: AppTheme.surfaceDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
@@ -347,6 +438,17 @@ class _PersonalMaintenanceDashboardPageState
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              if (next.estimatedCost != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Custo estimado do item: R\$ ${next.estimatedCost!.toPtBr(2)} (média histórica)',
+                  style: const TextStyle(
+                    color: Colors.amberAccent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
               Text(
                 'Por quê? Nos seus ${next.occurrences} registros de ${next.itemName}, '
@@ -386,13 +488,7 @@ class _PersonalMaintenanceDashboardPageState
       (sum, m) => sum + m.totalCost,
     );
     final count = monthMaintenances.length;
-    final avgTicket = count > 0 ? totalCost / count : null;
     final revisionsCount = monthMaintenances.where((m) => m.revision).length;
-
-    final publicValues = _publicMaintenances
-        .map((p) => p.totalPrice)
-        .where((v) => v > 0)
-        .toList();
 
     final monthLabel =
         '${_selectedMonth.month.toString().padLeft(2, '0')}/${_selectedMonth.year}';
@@ -433,17 +529,12 @@ class _PersonalMaintenanceDashboardPageState
                         'Total gasto',
                         'R\$ ${totalCost.toPtBr(2)}',
                       ),
-                      const SizedBox(width: 10),
-                      _buildMetricTile('Manutenções', '$count'),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      _buildMetricTile(
-                        'Ticket médio',
-                        avgTicket != null ? 'R\$ ${avgTicket.toPtBr(2)}' : '-',
-                      ),
+                      _buildMetricTile('Manutenções', '$count'),
                       const SizedBox(width: 10),
                       _buildMetricTile('Revisões', '$revisionsCount'),
                     ],
@@ -452,10 +543,7 @@ class _PersonalMaintenanceDashboardPageState
                   const SizedBox(height: 10),
                   _buildSelfPredictionCard(),
                   const SizedBox(height: 10),
-                  _buildCommunityCard(
-                    personalAvg: avgTicket,
-                    publicValues: publicValues,
-                  ),
+                  _buildItemComparisonCard(),
                   const SizedBox(height: 18),
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 14),
@@ -511,6 +599,7 @@ class _ItemPrediction {
   final double lastKm;
   final double predictedNextKm;
   final double remainingKm;
+  final double? estimatedCost;
   const _ItemPrediction({
     required this.itemName,
     required this.occurrences,
@@ -520,5 +609,6 @@ class _ItemPrediction {
     required this.lastKm,
     required this.predictedNextKm,
     required this.remainingKm,
+    this.estimatedCost,
   });
 }

@@ -35,8 +35,8 @@ Future<void> initDependencies() async {
         // 'http://192.168.1.13:8082/api', // For smartphone
         // 'http://localhost:8082/api', // For chrome test.
         //'http://10.0.2.2:8082/api', // Special IP address for the Android emulator to access the PC's localhost
-        connectTimeout: const Duration(seconds: 100),
-        receiveTimeout: const Duration(seconds: 100),
+        connectTimeout: const Duration(seconds: 120),
+        receiveTimeout: const Duration(seconds: 120),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',

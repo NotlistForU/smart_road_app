@@ -85,8 +85,8 @@ class DashboardPage extends StatelessWidget {
           _buildOptionCard(
             context: context,
             icon: Icons.groups_outlined,
-            title: 'Dashboard da Comunidade',
-            subtitle: 'Médias e custos de outros donos',
+            title: 'Registros da Comunidade',
+            subtitle: 'Histórico, médias e custos de outros donos',
             onTap: () {
               context.push('/public-dashboard');
             },
